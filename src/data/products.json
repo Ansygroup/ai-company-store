@@ -1,0 +1,52 @@
+{
+  "products": [
+    {
+      "slug": "starter-agent",
+      "name": "Starter Agent Company",
+      "tagline": "A single AI agent that runs one business function for you — live in 48h.",
+      "price": 490,
+      "currency": "usd",
+      "stripeUrl": "PLACEHOLDER",
+      "features": [
+        "1 production AI agent (sales, support, or ops)",
+        "Hosted on your subdomain",
+        "OpenCompany orchestration backend",
+        "Stripe-ready checkout",
+        "48h delivery + handoff call"
+      ],
+      "bestFor": "Founders who want one repetitive job automated now."
+    },
+    {
+      "slug": "growth-squad",
+      "name": "Growth Squad",
+      "tagline": "3 coordinated agents — lead-gen, close, and deliver — running your pipeline.",
+      "price": 1490,
+      "currency": "usd",
+      "stripeUrl": "PLACEHOLDER",
+      "features": [
+        "3 specialized AI agents (lead-gen + sales + delivery)",
+        "Shared CRM + memory across agents",
+        "OpenCompany lead-gen workflow included",
+        "Custom voice & persona training",
+        "Weekly performance report"
+      ],
+      "bestFor": "Small teams ready to automate the whole funnel."
+    },
+    {
+      "slug": "full-company-os",
+      "name": "Full Company OS",
+      "tagline": "A complete AI company: agents, CRM, site, and payments — turnkey.",
+      "price": 3990,
+      "currency": "usd",
+      "stripeUrl": "PLACEHOLDER",
+      "features": [
+        "Up to 7 agents across every function",
+        "Branded site + domain + email",
+        "Stripe-connected payments + invoicing",
+        "OpenCompany backend + custom workflows",
+        "Dedicated onboarding + 30-day support"
+      ],
+      "bestFor": "Operators who want to own a running AI business."
+    }
+  ]
+}

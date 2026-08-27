@@ -1,0 +1,16 @@
+{
+  "name": "ai-company-store",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing page that sells AI-native company packages via Stripe",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "stripe:links": "node scripts/gen-stripe-links.mjs"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
