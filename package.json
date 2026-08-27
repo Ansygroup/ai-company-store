@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "stripe:links": "node scripts/gen-stripe-links.mjs"
+    "stripe:links": "node scripts/gen-stripe-links.mjs",
+    "webhook": "node server/stripe-webhook.mjs"
   },
   "devDependencies": {
     "vite": "^5.4.0"
