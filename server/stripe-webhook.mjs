@@ -82,6 +82,25 @@ const server = createServer(async (req, res) => {
   if (event.type === 'checkout.session.completed') {
     await triggerDelivery(event.data.object);
     res.writeHead(200).end('ok');
+  } else if (event.type === 'customer.subscription.created' || event.type === 'customer.subscription.updated') {
+    // Recurring SaaS: trigger delivery once on first activation (status active).
+    const sub = event.data.object;
+    if (sub.status === 'active' || sub.status === 'trialing') {
+      const session = {
+        metadata: sub.metadata || {},
+        customer_details: { email: sub.customer_email },
+        customer_email: sub.customer_email,
+        id: sub.id,
+        amount_total: sub.items?.data?.[0]?.price?.unit_amount,
+        currency: sub.currency,
+      };
+      await triggerDelivery(session);
+    }
+    res.writeHead(200).end('ok');
+  } else if (event.type === 'invoice.paid') {
+    // Recurring charge succeeded — log for MRR tracking (delivery already done on subscription.created).
+    console.log(`✓ recurring invoice paid: ${event.data.object.id} (subscription ${event.data.object.subscription})`);
+    res.writeHead(200).end('ok');
   } else {
     res.writeHead(200).end('ignored');
   }

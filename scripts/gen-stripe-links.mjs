@@ -47,7 +47,7 @@ async function gen(product) {
     console.log(`⏭  skip ${product.slug} (already has link)`);
     return product;
   }
-  console.log(`➕ ${product.slug} — $${product.price}`);
+  console.log(`➕ ${product.slug} — $${product.priceMonthly}/mo`);
   const prod = await post('/products', {
     name: product.name,
     description: product.tagline,
@@ -56,10 +56,12 @@ async function gen(product) {
   const price = await post('/prices', {
     product: prod.id,
     currency: product.currency || 'usd',
-    unit_amount: Math.round(product.price * 100),
+    unit_amount: Math.round(product.priceMonthly * 100),
+    recurring_interval: 'month',
   });
   const link = await post('/payment_links', {
     line_items: JSON.stringify([{ price: price.id, quantity: 1 }]),
+    subscription_data: JSON.stringify({}),
     metadata: JSON.stringify({ slug: product.slug }),
     after_completion: JSON.stringify({ type: 'redirect', redirect: { url: 'https://ansygroup.com/thanks?slug=' + product.slug } }),
   });

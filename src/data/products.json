@@ -4,49 +4,45 @@
       "slug": "starter-agent",
       "name": "Starter Agent Company",
       "tagline": "A single AI agent that runs one business function for you — live in 48h.",
-      "price": 490,
-      "currency": "usd",
-      "stripeUrl": "PLACEHOLDER",
+      "priceMonthly": 49,
+      "billing": "subscription",
       "features": [
-        "1 production AI agent (sales, support, or ops)",
+        "1 production AI agent (24/7)",
         "Hosted on your subdomain",
-        "OpenCompany orchestration backend",
-        "Stripe-ready checkout",
-        "48h delivery + handoff call"
+        "Weekly performance report",
+        "Email support"
       ],
-      "bestFor": "Founders who want one repetitive job automated now."
+      "featured": false
     },
     {
       "slug": "growth-squad",
       "name": "Growth Squad",
-      "tagline": "3 coordinated agents — lead-gen, close, and deliver — running your pipeline.",
-      "price": 1490,
-      "currency": "usd",
-      "stripeUrl": "PLACEHOLDER",
+      "tagline": "3 specialized agents + CRM that compound your pipeline every week.",
+      "priceMonthly": 149,
+      "billing": "subscription",
       "features": [
-        "3 specialized AI agents (lead-gen + sales + delivery)",
-        "Shared CRM + memory across agents",
-        "OpenCompany lead-gen workflow included",
-        "Custom voice & persona training",
-        "Weekly performance report"
+        "3 production AI agents",
+        "CRM + lead scoring",
+        "Auto content + outreach",
+        "Slack/email alerts",
+        "Priority support"
       ],
-      "bestFor": "Small teams ready to automate the whole funnel."
+      "featured": true
     },
     {
       "slug": "full-company-os",
       "name": "Full Company OS",
-      "tagline": "A complete AI company: agents, CRM, site, and payments — turnkey.",
-      "price": 3990,
-      "currency": "usd",
-      "stripeUrl": "PLACEHOLDER",
+      "tagline": "Your entire company as software — 7 agents, site, payments, the lot.",
+      "priceMonthly": 399,
+      "billing": "subscription",
       "features": [
-        "Up to 7 agents across every function",
-        "Branded site + domain + email",
-        "Stripe-connected payments + invoicing",
-        "OpenCompany backend + custom workflows",
-        "Dedicated onboarding + 30-day support"
+        "7 production AI agents",
+        "Landing site + payments",
+        "Finance + ops automation",
+        "Dedicated sandbox",
+        "White-glove onboarding"
       ],
-      "bestFor": "Operators who want to own a running AI business."
+      "featured": false
     }
   ]
 }

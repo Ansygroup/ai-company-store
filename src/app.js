@@ -6,12 +6,12 @@ function card(p, featured) {
   const li = p.features.map((f) => `<li>${f}</li>`).join('');
   const buyHref = p.stripeUrl && !p.stripeUrl.includes('PLACEHOLDER') ? p.stripeUrl : '#';
   const buyCls = buyHref === '#' ? 'buy disabled' : 'buy';
-  const buyLabel = buyHref === '#' ? 'Link pending' : 'Buy · pay with Stripe';
+  const buyLabel = buyHref === '#' ? 'Link pending' : 'Subscribe · monthly via Stripe';
   return `
     <div class="card ${featured ? 'featured' : ''}">
       <h3>${p.name}</h3>
       <div class="tag">${p.tagline}</div>
-      <div class="price">$${p.price}<small> one-time</small></div>
+      <div class="price">$${p.priceMonthly}<small> /month</small></div>
       <ul>${li}</ul>
       <div class="best">${p.bestFor}</div>
       <a class="${buyCls}" href="${buyHref}" target="_blank" rel="noopener">${buyLabel}</a>
