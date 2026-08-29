@@ -74,3 +74,11 @@ footer { padding: 30px 0 50px; color: var(--muted); font-size: 14px; border-top:
 .proof-stat { text-align: center; }
 .proof-stat strong { display: block; font-size: 34px; color: var(--accent-2); font-weight: 800; }
 .proof-stat span { font-size: 13px; color: var(--muted); }
+
+.note {
+  margin-top: .6rem;
+  font-size: .78rem;
+  line-height: 1.4;
+  opacity: .68;
+  text-align: center;
+}
