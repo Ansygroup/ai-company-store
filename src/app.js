@@ -9,7 +9,7 @@ const cards = document.getElementById('cards');
 function card(p, featured) {
   const li = p.features.map((f) => `<li>${f}</li>`).join('');
   const hasLink = p.stripeUrl && !p.stripeUrl.includes('PLACEHOLDER');
-  const buyHref = hasLink ? p.stripeUrl : LIVE_FALLBACK;
+  const buyHref = hasLink ? p.stripeUrl : `${LIVE_FALLBACK}?pkg=${p.slug}&utm_source=aicompanystore&utm_medium=web&utm_campaign=launch`;
   const trial = p.trialDays ? ` · ${p.trialDays}-day demo` : '';
   const buyLabel = hasLink ? `Start${trial} · via Stripe` : `Get started${trial} · via Stripe`;
   return `
