@@ -18,7 +18,7 @@ function card(p, featured) {
       <div class="tag">${p.tagline}</div>
       <div class="price">$${p.priceMonthly}<small> /month</small></div>
       <ul>${li}</ul>
-      <div class="best">${p.bestFor}</div>
+      ${p.bestFor ? `<div class="best">${p.bestFor}</div>` : ''}
       <a class="buy" href="${buyHref}" target="_blank" rel="noopener">${buyLabel}</a>
     </div>`;
 }
