@@ -9,9 +9,15 @@ const cards = document.getElementById('cards');
 function card(p, featured) {
   const li = p.features.map((f) => `<li>${f}</li>`).join('');
   const hasLink = p.stripeUrl && !p.stripeUrl.includes('PLACEHOLDER');
-  const buyHref = hasLink ? p.stripeUrl : `${LIVE_FALLBACK}?pkg=${p.slug}&utm_source=aicompanystore&utm_medium=web&utm_campaign=launch`;
+  const hasGum = p.gumroadUrl && !p.gumroadUrl.includes('PLACEHOLDER');
+  // Prefer real per-package links; fall back to Gumroad (correct amount) then shared Stripe link.
+  const buyHref = hasLink
+    ? p.stripeUrl
+    : hasGum
+      ? p.gumroadUrl
+      : `${LIVE_FALLBACK}?pkg=${p.slug}&utm_source=aicompanystore&utm_medium=web&utm_campaign=launch`;
   const trial = p.trialDays ? ` · ${p.trialDays}-day demo` : '';
-  const buyLabel = hasLink ? `Start${trial} · via Stripe` : `Get started${trial} · via Stripe`;
+  const buyLabel = hasLink ? `Start${trial} · via Stripe` : hasGum ? `Get started${trial} · via Gumroad` : `Get started${trial} · via Stripe`;
   return `
     <div class="card ${featured ? 'featured' : ''}">
       <h3>${p.name}</h3>

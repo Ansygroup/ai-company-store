@@ -13,6 +13,7 @@
         "Weekly performance report",
         "Email support"
       ],
+      "gumroadUrl": "https://ansygroup.gumroad.com/l/starter-agent-placeholder",
       "featured": false
     },
     {
@@ -29,6 +30,7 @@
         "Slack/email alerts",
         "Priority support"
       ],
+      "gumroadUrl": "https://ansygroup.gumroad.com/l/growth-squad-placeholder",
       "featured": true
     },
     {
@@ -45,6 +47,7 @@
         "Dedicated sandbox",
         "White-glove onboarding"
       ],
+      "gumroadUrl": "https://ansygroup.gumroad.com/l/full-company-os-placeholder",
       "featured": false
     }
   ]

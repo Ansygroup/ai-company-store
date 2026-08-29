@@ -4,6 +4,6 @@
       <div class="tag">${t.tagline}</div>
       <div class="price">$${t.priceMonthly}<small> /month</small></div>
       <ul>${i}</ul>
-      <div class="best">${t.bestFor}</div>
+      ${t.bestFor?`<div class="best">${t.bestFor}</div>`:""}
       <a class="buy" href="${e}" target="_blank" rel="noopener">${n}</a>
     </div>`}const f="growth-squad";d.innerHTML=a.products.map(t=>p(t,t.slug===f)).join("");console.log(`[ai-company-store] rendered ${a.products.length} packages`);
