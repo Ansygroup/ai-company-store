@@ -10,7 +10,8 @@ function card(p, featured) {
   const li = p.features.map((f) => `<li>${f}</li>`).join('');
   const hasLink = p.stripeUrl && !p.stripeUrl.includes('PLACEHOLDER');
   const buyHref = hasLink ? p.stripeUrl : LIVE_FALLBACK;
-  const buyLabel = hasLink ? 'Subscribe · monthly via Stripe' : 'Get started · via Stripe';
+  const trial = p.trialDays ? ` · ${p.trialDays}-day demo` : '';
+  const buyLabel = hasLink ? `Start${trial} · via Stripe` : `Get started${trial} · via Stripe`;
   return `
     <div class="card ${featured ? 'featured' : ''}">
       <h3>${p.name}</h3>

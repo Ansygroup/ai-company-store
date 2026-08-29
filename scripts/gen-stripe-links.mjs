@@ -64,6 +64,7 @@ async function gen(product) {
     subscription_data: JSON.stringify({}),
     metadata: JSON.stringify({ slug: product.slug }),
     after_completion: JSON.stringify({ type: 'redirect', redirect: { url: 'https://ansygroup.com/thanks?slug=' + product.slug } }),
+    ...(product.trialDays ? { 'subscription_data[trial_period_days]': String(product.trialDays) } : {}),
   });
   return { ...product, stripeProductId: prod.id, stripePriceId: price.id, stripeUrl: link.url };
 }
