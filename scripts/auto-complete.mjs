@@ -25,6 +25,9 @@ function log(msg) {
   console.log(`[auto-complete ${new Date().toISOString()}] ${msg}`);
 }
 
+// non-interactive git/credential env (cron-safe: no TTY prompts)
+const GIT_ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_TERMINAL_PROMPT: "0" };
+
 // 1. Stripe links (needs key)
 if (existsSync(envPath)) {
   const env = readFileSync(envPath, 'utf8');
@@ -32,7 +35,7 @@ if (existsSync(envPath)) {
   if (m && m[1] && m[1].startsWith('sk_')) {
     log('STRIPE_SECRET_KEY found — generating subscription links…');
     try {
-      execSync('npm run stripe:links', { cwd: root, stdio: 'inherit' });
+      execSync('npm run stripe:links', { cwd: root, stdio: 'inherit', env: GIT_ENV });
       log('✅ Stripe links generated');
     } catch (e) {
       log(`⚠ stripe:links failed: ${e.message}`);
@@ -49,11 +52,11 @@ try {
   const status = execSync('git status --short', { cwd: root, encoding: 'utf8' }).trim();
   if (status) {
     log('uncommitted work found — committing…');
-    execSync('git add -A', { cwd: root });
-    execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', { cwd: root });
+    execSync('git add -A', { cwd: root, env: GIT_ENV });
+    execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', { cwd: root, env: GIT_ENV });
   }
   const branch = execSync('git branch --show-current', { cwd: root, encoding: 'utf8' }).trim();
-  execSync(`git push origin ${branch}`, { cwd: root, stdio: 'inherit' });
+  execSync(`git push origin ${branch}`, { cwd: root, stdio: 'inherit', env: GIT_ENV });
   log('✅ pushed to origin');
 } catch (e) {
   log(`⚠ git push skipped/failed: ${e.message.split('\n')[0]}`);
