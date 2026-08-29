@@ -6,6 +6,7 @@
       "tagline": "A single AI agent that runs one business function for you — live in 48h.",
       "priceMonthly": 49,
       "billing": "subscription",
+      "trialDays": 7,
       "features": [
         "1 production AI agent (24/7)",
         "Hosted on your subdomain",
@@ -20,6 +21,7 @@
       "tagline": "3 specialized agents + CRM that compound your pipeline every week.",
       "priceMonthly": 149,
       "billing": "subscription",
+      "trialDays": 7,
       "features": [
         "3 production AI agents",
         "CRM + lead scoring",
@@ -35,6 +37,7 @@
       "tagline": "Your entire company as software — 7 agents, site, payments, the lot.",
       "priceMonthly": 399,
       "billing": "subscription",
+      "trialDays": 7,
       "features": [
         "7 production AI agents",
         "Landing site + payments",
