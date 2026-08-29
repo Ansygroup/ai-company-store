@@ -1,0 +1,59 @@
+{
+  "company": "Ansy AI Company OS",
+  "status": "running",
+  "departments": [
+    {
+      "id": "content",
+      "name": "Content & SEO Department",
+      "function": "Writes + publishes blog posts, optimizes for search, drives organic traffic",
+      "driver": "ai-blog auto-complete + SEO orchestrator cron",
+      "live": true,
+      "evidence": "ai-blog builds + deploys; 50 FAQ pages live"
+    },
+    {
+      "id": "social",
+      "name": "Social Growth Department",
+      "function": "Posts daily to Instagram, analyzes reach, learns autonomously",
+      "driver": "ig-growth-engine + IG Autonomous Publisher cron",
+      "live": true,
+      "evidence": "Daily IG cards publishing via Composio"
+    },
+    {
+      "id": "video",
+      "name": "Video Department",
+      "function": "Generates + optimizes YouTube/shorts, monitors performance",
+      "driver": "YouTube optimizer + AI Podcast cron",
+      "live": true,
+      "evidence": "Daily YouTube optimization loop running"
+    },
+    {
+      "id": "ops",
+      "name": "Ops & Revenue Department",
+      "function": "Monitors revenue channels, self-repairs repos, deploys",
+      "driver": "autonomous-os + deploy-loop + revenue-monitor cron",
+      "live": true,
+      "evidence": "Hourly self-evolve + deploy attempts"
+    },
+    {
+      "id": "sales",
+      "name": "Sales Department",
+      "function": "Closes inbound from store + Gumroad/Stripe, scopes the buyer's agents",
+      "driver": "store webhook (api/fulfill.js) → provisioning queue",
+      "live": false,
+      "blocker": "STRIPE_WEBHOOK_SECRET + OpenCompany server not deployed"
+    },
+    {
+      "id": "support",
+      "name": "Support Department",
+      "function": "24/7 replies to buyers via email/slack",
+      "driver": "OpenCompany social_agent skills (not yet deployed)",
+      "live": false,
+      "blocker": "OpenCompany server not running"
+    }
+  ],
+  "packages": {
+    "starter-agent": ["content", "ops"],
+    "growth-squad": ["content", "social", "ops", "sales"],
+    "full-company-os": ["content", "social", "video", "ops", "sales", "support"]
+  }
+}
