@@ -12,7 +12,7 @@
 //      (the OpenCompany server reads these to spin up the buyer's company)
 //   5. Return 200
 
-const PROVISION_DIR = process.env.VERCEL ? '/tmp/provisioning' : 'C:/Users/ansy0/repos/ai-company-store/provisioning';
+const PROVISION_DIR = process.env.VERCEL ? '/tmp/provisioning' : 'C:/Users/ansy0/ZCodeProject/projects/ai-company-store/provisioning';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
