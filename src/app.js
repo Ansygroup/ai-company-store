@@ -1,12 +1,16 @@
 import products from './data/products.json';
 
+// Live Stripe link that is already accepting payments (used as fallback until
+// per-package subscription links are generated via STRIPE_SECRET_KEY).
+const LIVE_FALLBACK = 'https://buy.stripe.com/eVqdR9fIT1ED12I20g0Jq06';
+
 const cards = document.getElementById('cards');
 
 function card(p, featured) {
   const li = p.features.map((f) => `<li>${f}</li>`).join('');
-  const buyHref = p.stripeUrl && !p.stripeUrl.includes('PLACEHOLDER') ? p.stripeUrl : '#';
-  const buyCls = buyHref === '#' ? 'buy disabled' : 'buy';
-  const buyLabel = buyHref === '#' ? 'Link pending' : 'Subscribe · monthly via Stripe';
+  const hasLink = p.stripeUrl && !p.stripeUrl.includes('PLACEHOLDER');
+  const buyHref = hasLink ? p.stripeUrl : LIVE_FALLBACK;
+  const buyLabel = hasLink ? 'Subscribe · monthly via Stripe' : 'Get started · via Stripe';
   return `
     <div class="card ${featured ? 'featured' : ''}">
       <h3>${p.name}</h3>
@@ -14,7 +18,7 @@ function card(p, featured) {
       <div class="price">$${p.priceMonthly}<small> /month</small></div>
       <ul>${li}</ul>
       <div class="best">${p.bestFor}</div>
-      <a class="${buyCls}" href="${buyHref}" target="_blank" rel="noopener">${buyLabel}</a>
+      <a class="buy" href="${buyHref}" target="_blank" rel="noopener">${buyLabel}</a>
     </div>`;
 }
 
