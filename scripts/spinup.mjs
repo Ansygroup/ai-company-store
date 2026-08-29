@@ -13,9 +13,9 @@
  */
 import { readFileSync, existsSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
 
-const MANIFEST = 'C:/Users/ansy0/repos/ai-company-store/company-manifest.json';
-const QUEUE = 'C:/Users/ansy0/repos/ai-company-store/provisioning/queue.log';
-const OUT = 'C:/Users/ansy0/repos/ai-company-store/provisioning/companies';
+const MANIFEST = 'C:/Users/ansy0/ZCodeProject/projects/ai-company-store/company-manifest.json';
+const QUEUE = 'C:/Users/ansy0/ZCodeProject/projects/ai-company-store/provisioning/queue.log';
+const OUT = 'C:/Users/ansy0/ZCodeProject/projects/ai-company-store/provisioning/companies';
 
 function log(m) { process.stdout.write(`[spinup ${new Date().toISOString()}] ${m}\n`); }
 
