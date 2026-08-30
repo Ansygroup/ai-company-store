@@ -21,6 +21,19 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const envPath = resolve(root, '.env');
 
+
+function tryGitPush(branch, cwd, env, log) {
+  const run = (stdio) => execSync(`git push origin ${branch}`, { cwd, stdio, env }).toString().trim();
+  try {
+    return run(['inherit', 'pipe', 'pipe']);
+  } catch (e) {
+    if (/not a tty|stdin is not a tty/i.test(String(e.message))) {
+      log('inherit-stdin failed (no tty) — retrying with piped stdin');
+      return run(['pipe', 'pipe', 'pipe']);
+    }
+    throw e;
+  }
+}
 function log(msg) {
   console.log(`[auto-complete ${new Date().toISOString()}] ${msg}`);
 }
@@ -56,7 +69,7 @@ try {
     execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', { cwd: root, env: GIT_ENV });
   }
   const branch = execSync('git branch --show-current', { cwd: root, encoding: 'utf8' }).trim();
-  const pushOut = execSync(`git push origin ${branch}`, { cwd: root, stdio: ["inherit", "pipe", "pipe"], env: GIT_ENV }).toString().trim();
+  const pushOut = tryGitPush(branch, root, GIT_ENV, log);
   if (pushOut) log(pushOut);
   log('✅ pushed to origin');
 } catch (e) {
