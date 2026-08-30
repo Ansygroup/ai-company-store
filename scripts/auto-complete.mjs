@@ -23,16 +23,9 @@ const envPath = resolve(root, '.env');
 
 
 function tryGitPush(branch, cwd, env, log) {
-  const run = (stdio) => execSync(`git push origin ${branch}`, { cwd, stdio, env }).toString().trim();
-  try {
-    return run(['inherit', 'pipe', 'pipe']);
-  } catch (e) {
-    if (/not a tty|stdin is not a tty/i.test(String(e.message))) {
-      log('inherit-stdin failed (no tty) — retrying with piped stdin');
-      return run(['pipe', 'pipe', 'pipe']);
-    }
-    throw e;
-  }
+  // Always pipe stdin: in non-TTY cron contexts 'inherit' makes Windows GCM
+  // print "stdin is not a tty" and abort. GCM_TERMINAL_PROMPT=0 disables prompts.
+  return execSync(`git push origin ${branch}`, { cwd, stdio: ['pipe', 'pipe', 'pipe'], env }).toString().trim();
 }
 function log(msg) {
   console.log(`[auto-complete ${new Date().toISOString()}] ${msg}`);
