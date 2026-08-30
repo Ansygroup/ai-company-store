@@ -35,7 +35,7 @@ if (existsSync(envPath)) {
   if (m && m[1] && m[1].startsWith('sk_')) {
     log('STRIPE_SECRET_KEY found — generating subscription links…');
     try {
-      execSync('npm run stripe:links', { cwd: root, stdio: 'inherit', env: GIT_ENV });
+      execSync('npm run stripe:links', { cwd: root, stdio: ['pipe', 'pipe', 'pipe'], env: GIT_ENV });
       log('✅ Stripe links generated');
     } catch (e) {
       log(`⚠ stripe:links failed: ${e.message}`);
@@ -56,7 +56,7 @@ try {
     execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', { cwd: root, env: GIT_ENV });
   }
   const branch = execSync('git branch --show-current', { cwd: root, encoding: 'utf8' }).trim();
-  execSync(`git push origin ${branch}`, { cwd: root, stdio: ['ignore', 'inherit', 'inherit'], env: GIT_ENV });
+  execSync(`git push origin ${branch}`, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: GIT_ENV });
   log('✅ pushed to origin');
 } catch (e) {
   log(`⚠ git push skipped/failed: ${e.message.split('\n')[0]}`);
