@@ -56,7 +56,8 @@ try {
     execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', { cwd: root, env: GIT_ENV });
   }
   const branch = execSync('git branch --show-current', { cwd: root, encoding: 'utf8' }).trim();
-  execSync(`git push origin ${branch}`, { cwd: root, stdio: 'inherit', env: GIT_ENV });
+  const pushOut = execSync(`git push origin ${branch}`, { cwd: root, stdio: ["inherit", "pipe", "pipe"], env: GIT_ENV }).toString().trim();
+  if (pushOut) log(pushOut);
   log('✅ pushed to origin');
 } catch (e) {
   log(`⚠ git push skipped/failed: ${e.message.split('\n')[0]}`);
