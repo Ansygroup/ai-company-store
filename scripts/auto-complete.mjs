@@ -21,18 +21,20 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const envPath = resolve(root, '.env');
 
-
-function tryGitPush(branch, cwd, env, log) {
-  // Always pipe stdin: in non-TTY cron contexts 'inherit' makes Windows GCM
-  // print "stdin is not a tty" and abort. GCM_TERMINAL_PROMPT=0 disables prompts.
-  return execSync(`git push origin ${branch}`, { cwd, stdio: ['pipe', 'pipe', 'pipe'], env }).toString().trim();
-}
 function log(msg) {
   console.log(`[auto-complete ${new Date().toISOString()}] ${msg}`);
 }
 
-// non-interactive git/credential env (cron-safe: no TTY prompts)
+// Cron-safe git options: do NOT redirect stdin. Windows Git Credential Manager
+// fails with "stdin is not a tty" when stdin is a pipe/closed; inheriting the
+// parent's stdin avoids that. GIT_TERMINAL_PROMPT=0 / GCM_TERMINAL_PROMPT=0
+// keep it non-interactive (no password prompts) when no credential is present.
 const GIT_ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_TERMINAL_PROMPT: "0" };
+const GIT_OPT = { cwd: root, env: GIT_ENV, stdio: ['inherit', 'pipe', 'pipe'] };
+
+function tryGitPush(branch) {
+  return execSync(`git push origin ${branch}`, GIT_OPT).toString().trim();
+}
 
 // 1. Stripe links (needs key)
 if (existsSync(envPath)) {
@@ -41,7 +43,7 @@ if (existsSync(envPath)) {
   if (m && m[1] && m[1].startsWith('sk_')) {
     log('STRIPE_SECRET_KEY found — generating subscription links…');
     try {
-      execSync('npm run stripe:links', { cwd: root, stdio: ['pipe', 'pipe', 'pipe'], env: GIT_ENV });
+      execSync('npm run stripe:links', GIT_OPT);
       log('✅ Stripe links generated');
     } catch (e) {
       log(`⚠ stripe:links failed: ${e.message}`);
@@ -63,8 +65,8 @@ try {
   }
   if (status) {
     log('uncommitted work found — committing…');
-    execSync('git add -A', { cwd: root, env: GIT_ENV });
-    execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', { cwd: root, env: GIT_ENV });
+    execSync('git add -A', GIT_OPT);
+    execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', GIT_OPT);
   }
   let branch = 'main';
   try {
@@ -72,9 +74,9 @@ try {
   } catch (e) {
     log('branch detect failed (using main): ' + e.message.split(String.fromCharCode(10))[0]);
   }
-  const pushOut = tryGitPush(branch, root, GIT_ENV, log);
+  const pushOut = tryGitPush(branch);
   if (pushOut) log(pushOut);
-  log('✅ pushed to origin');
+  else log('✅ nothing to push (already in sync with origin)');
 } catch (e) {
   log(`⚠ git push skipped/failed: ${e.message.split('\n')[0]}`);
 }
