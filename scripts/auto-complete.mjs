@@ -55,13 +55,23 @@ if (existsSync(envPath)) {
 
 // 2. Git push (needs remote auth)
 try {
-  const status = execSync('git status --short', { cwd: root, encoding: 'utf8' }).trim();
+  let status = '';
+  try {
+    status = execSync('git status --short', { cwd: root, encoding: 'utf8', env: GIT_ENV }).trim();
+  } catch (e) {
+    log('git status failed (continuing): ' + e.message.split(String.fromCharCode(10))[0]);
+  }
   if (status) {
     log('uncommitted work found — committing…');
     execSync('git add -A', { cwd: root, env: GIT_ENV });
     execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', { cwd: root, env: GIT_ENV });
   }
-  const branch = execSync('git branch --show-current', { cwd: root, encoding: 'utf8' }).trim();
+  let branch = 'main';
+  try {
+    branch = execSync('git branch --show-current', { cwd: root, encoding: 'utf8', env: GIT_ENV }).trim() || 'main';
+  } catch (e) {
+    log('branch detect failed (using main): ' + e.message.split(String.fromCharCode(10))[0]);
+  }
   const pushOut = tryGitPush(branch, root, GIT_ENV, log);
   if (pushOut) log(pushOut);
   log('✅ pushed to origin');
