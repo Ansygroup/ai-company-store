@@ -43,7 +43,10 @@ if (existsSync(envPath)) {
   if (m && m[1] && m[1].startsWith('sk_')) {
     log('STRIPE_SECRET_KEY found — generating subscription links…');
     try {
-      execSync('npm run stripe:links', GIT_OPT);
+      // Pass the key into the child: gen-stripe-links.mjs reads
+      // process.env.STRIPE_SECRET_KEY and does NOT parse .env itself, so
+      // without this the child always saw 'not set' and links never generated.
+      execSync('npm run stripe:links', { ...GIT_OPT, env: { ...GIT_ENV, STRIPE_SECRET_KEY: m[1] } });
       log('✅ Stripe links generated');
     } catch (e) {
       log(`⚠ stripe:links failed: ${e.message}`);
@@ -66,6 +69,19 @@ try {
   if (status) {
     log('uncommitted work found — committing…');
     execSync('git add -A', GIT_OPT);
+  // Secret-leak guard: `git add -A` must never stage credentials, even if a
+  // .gitignore rule is missing/altered. Runs AFTER add, BEFORE commit.
+  const staged = execSync('git diff --cached --name-only', {
+    cwd: root, encoding: 'utf8', env: GIT_ENV
+  }).split(/\r?\n/).filter(Boolean);
+  const SECRET = /(^|\/)\.env($|\.)|\.pem$|\.key$|^id_(rsa|ed25519)$|\.p12$|credentials?\.json$/i;
+  const leaks = staged.filter((f) => SECRET.test(f));
+  if (leaks.length) {
+    log(`\u26d0 ABORT — refusing to commit credential file(s): ${leaks.join(', ')}`);
+    log('   Unstage them and add a .gitignore rule, then re-run.');
+    process.exit(1);
+  }
+  if (staged.length) log(`staged ${staged.length} file(s): ${staged.join(', ')}`);
     execSync('git -c user.email="ansy0@ansygroup.com" -c user.name="ansy0" commit -q -m "chore: auto-complete pending work"', GIT_OPT);
   }
   let branch = 'main';

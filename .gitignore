@@ -1,2 +1,4 @@
 .vercel
 _ac.log
+.env
+*.bak
