@@ -37,8 +37,21 @@ const GIT_ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_TERMINAL_PROMPT:
 const GIT_STDIN = process.stdin.isTTY ? 'inherit' : 'pipe';
 const GIT_OPT = { cwd: root, env: GIT_ENV, stdio: [GIT_STDIN, 'pipe', 'pipe'] };
 
+// git push writes its progress/summary ('To github.com...', 'Everything
+// up-to-date') to STDERR, not stdout. With stdio[2]='pipe' that was
+// discarded, so every run -- success or no-op -- logged the same false
+// 'nothing to push'. Capture stderr so the audit trail is truthful.
 function tryGitPush(branch) {
-  return execSync(`git push origin ${branch}`, GIT_OPT).toString().trim();
+  try {
+    const r = execSync(`git push origin ${branch}`, GIT_OPT);
+    return ((r.stdout || '') + (r.stderr || '')).trim();
+  } catch (e) {
+    // Push actually failed: surface stderr, rethrow so the outer handler logs it.
+    const detail = ((e.stdout || '') + (e.stderr || '')).trim() || e.message;
+    const err = new Error(detail);
+    err.pushFailed = true;
+    throw err;
+  }
 }
 
 // 1. Stripe links (needs key)
