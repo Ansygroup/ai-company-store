@@ -48,7 +48,15 @@ const GIT_OPT = { cwd: root, env: GIT_ENV, encoding: 'utf8', stdio: [GIT_STDIN, 
 // Fix: redirect stderr into stdout (2>&1) and use the returned string. Failure
 // detection is unaffected -- git reports rejection via a non-zero exit status.
 function tryGitPush(branch) {
-  return execSync(`git push origin ${branch} 2>&1`, GIT_OPT).trim();
+  try {
+    return execSync(`git push origin ${branch} 2>&1`, GIT_OPT).trim();
+  } catch (e) {
+    // git's real rejection/auth text is in e.stdout (stderr was merged by
+    // 2>&1); e.message is only 'Command failed: ...'. Rethrow with the real
+    // text so the outer handler logs something actionable.
+    const detail = (e.stdout || '').trim() || String(e.message).split('\n')[0];
+    throw new Error(detail);
+  }
 }
 
 // 1. Stripe links (needs key)
