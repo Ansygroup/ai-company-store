@@ -30,7 +30,12 @@ function log(msg) {
 // parent's stdin avoids that. GIT_TERMINAL_PROMPT=0 / GCM_TERMINAL_PROMPT=0
 // keep it non-interactive (no password prompts) when no credential is present.
 const GIT_ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_TERMINAL_PROMPT: "0" };
-const GIT_OPT = { cwd: root, env: GIT_ENV, stdio: ['inherit', 'pipe', 'pipe'] };
+// execSync THROWS 'Error: stdin is not a tty' when stdio[0]='inherit' and
+// process.stdin is not a TTY -- which is exactly the cron case. Inherit only
+// when a real TTY exists; otherwise pipe (GIT_TERMINAL_PROMPT=0 keeps it
+// non-interactive so an empty stdin is never read).
+const GIT_STDIN = process.stdin.isTTY ? 'inherit' : 'pipe';
+const GIT_OPT = { cwd: root, env: GIT_ENV, stdio: [GIT_STDIN, 'pipe', 'pipe'] };
 
 function tryGitPush(branch) {
   return execSync(`git push origin ${branch}`, GIT_OPT).toString().trim();
