@@ -35,7 +35,10 @@ const GIT_ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_TERMINAL_PROMPT:
 // when a real TTY exists; otherwise pipe (GIT_TERMINAL_PROMPT=0 keeps it
 // non-interactive so an empty stdin is never read).
 const GIT_STDIN = process.stdin.isTTY ? 'inherit' : 'pipe';
-const GIT_OPT = { cwd: root, env: GIT_ENV, stdio: [GIT_STDIN, 'pipe', 'pipe'] };
+// encoding is REQUIRED: without it execSync resolves to a Buffer and both
+// .stdout/.stderr are undefined, which silently produced the false
+// 'nothing to push' message.
+const GIT_OPT = { cwd: root, env: GIT_ENV, encoding: 'utf8', stdio: [GIT_STDIN, 'pipe', 'pipe'] };
 
 // git push writes its progress/summary ('To github.com...', 'Everything
 // up-to-date') to STDERR, not stdout. With stdio[2]='pipe' that was
