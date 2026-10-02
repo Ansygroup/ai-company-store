@@ -40,21 +40,15 @@ const GIT_STDIN = process.stdin.isTTY ? 'inherit' : 'pipe';
 // 'nothing to push' message.
 const GIT_OPT = { cwd: root, env: GIT_ENV, encoding: 'utf8', stdio: [GIT_STDIN, 'pipe', 'pipe'] };
 
-// git push writes its progress/summary ('To github.com...', 'Everything
-// up-to-date') to STDERR, not stdout. With stdio[2]='pipe' that was
-// discarded, so every run -- success or no-op -- logged the same false
-// 'nothing to push'. Capture stderr so the audit trail is truthful.
+// Two Node quirks made every run report a FALSE 'nothing to push':
+//   1. execSync WITH encoding returns a plain STRING, not {stdout,stderr},
+//      so reading r.stdout/r.stderr yielded undefined.
+//   2. git writes its push summary ('Everything up-to-date', 'To github...',
+//      and any rejection/error text) to STDERR, so stdio[2]='pipe' threw it away.
+// Fix: redirect stderr into stdout (2>&1) and use the returned string. Failure
+// detection is unaffected -- git reports rejection via a non-zero exit status.
 function tryGitPush(branch) {
-  try {
-    const r = execSync(`git push origin ${branch}`, GIT_OPT);
-    return ((r.stdout || '') + (r.stderr || '')).trim();
-  } catch (e) {
-    // Push actually failed: surface stderr, rethrow so the outer handler logs it.
-    const detail = ((e.stdout || '') + (e.stderr || '')).trim() || e.message;
-    const err = new Error(detail);
-    err.pushFailed = true;
-    throw err;
-  }
+  return execSync(`git push origin ${branch} 2>&1`, GIT_OPT).trim();
 }
 
 // 1. Stripe links (needs key)
