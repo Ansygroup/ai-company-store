@@ -47,7 +47,21 @@ const GIT_OPT = { cwd: root, env: GIT_ENV, encoding: 'utf8', stdio: [GIT_STDIN, 
 //      and any rejection/error text) to STDERR, so stdio[2]='pipe' threw it away.
 // Fix: redirect stderr into stdout (2>&1) and use the returned string. Failure
 // detection is unaffected -- git reports rejection via a non-zero exit status.
-function tryGitPush(branch) {
+
+// This host sees INTERMITTENT TCP-connect failures to github.com:443 (plain
+// https://github.com timed out on 1 of 4 probes while the identical request
+// succeeded moments later; git ls-remote + push both then succeeded). A single
+// attempt therefore reports a false "skipped/failed". Retry ONLY transport
+// errors, with backoff; auth/permission rejections are never retried.
+const TRANSIENT_NET =
+  /could not connect|failed to connect|connection (reset|refused|timed out)|operation timed out|network is unreachable|early eof|ssl_error|rpc failed|tls/i;
+const BACKOFF_MS = [0, 3000, 12000, 30000];
+const firstLine = (m) => String(m).split(String.fromCharCode(10))[0];
+// Synchronous sleep (child_process is sync here); Atomics.wait blocks without
+// pulling in a timer or an extra child process.
+const sleepSync = (ms) => { if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
+
+function pushOnce(branch) {
   try {
     return execSync(`git push origin ${branch} 2>&1`, GIT_OPT).trim();
   } catch (e) {
@@ -57,6 +71,22 @@ function tryGitPush(branch) {
     const detail = (e.stdout || '').trim() || String(e.message).split('\n')[0];
     throw new Error(detail);
   }
+}
+
+function tryGitPush(branch, attempts = BACKOFF_MS.length) {
+  let last;
+  for (let i = 0; i < attempts; i++) {
+    sleepSync(BACKOFF_MS[i]);
+    try {
+      return pushOnce(branch);
+    } catch (e) {
+      last = e;
+      const transient = TRANSIENT_NET.test(e.message);
+      log(`   push attempt ${i + 1}/${attempts} failed [${transient ? 'transient network' : 'permanent'}]: ${firstLine(e.message)}`);
+      if (!transient) break;
+    }
+  }
+  throw last;
 }
 
 // 1. Stripe links (needs key)
